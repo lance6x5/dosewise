@@ -1,0 +1,14 @@
+{
+  "name": "dosewise",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Medication reminders and a private dose log. It does not give medical advice.",
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "scripts": {
+    "serve": "node scripts/serve.mjs --open",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "typecheck": "node scripts/typecheck.mjs"
+  }
+}

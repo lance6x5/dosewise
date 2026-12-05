@@ -1,0 +1,67 @@
+<!-- Dosewise · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'"
+    />
+    <meta name="description" content="Dosewise: medication reminders and a private dose log. It does not give medical advice." />
+    <meta name="author" content="Silverlight DevTech" />
+    <meta name="theme-color" content="#22705f" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Dosewise</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="src/theme-init.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#view">Skip to content</a>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="#today" aria-label="Dosewise, go to Today">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="44" height="44" rx="14" class="mark-bg" />
+            <rect x="12" y="19" width="24" height="10" rx="5" class="mark-pill" transform="rotate(-32 24 24)" />
+            <circle cx="36" cy="12" r="5" class="mark-dot" />
+          </svg>
+          <span>Dosewise</span>
+        </a>
+        <button type="button" id="theme-toggle" class="btn ghost small press" aria-pressed="false">Dark</button>
+      </header>
+
+      <main id="view" class="view" tabindex="-1">
+        <div class="skeleton" aria-hidden="true">
+          <div class="sk-card"></div>
+          <div class="sk-card short"></div>
+          <div class="sk-card"></div>
+        </div>
+        <p class="sr-only">Loading your doses</p>
+      </main>
+
+      <nav id="tabbar" class="tabbar" aria-label="Main" hidden>
+        <a href="#today">Today</a>
+        <a href="#medicines">Medicines</a>
+        <a href="#log">Log</a>
+        <a href="#settings">Settings</a>
+      </nav>
+
+      <footer class="disclaimer" role="contentinfo">
+        <p>
+          <strong>Dosewise does not give medical advice.</strong> It does not check doses or interactions, and it does not
+          replace your prescriber or pharmacist. Follow your prescription, and ask your pharmacist or doctor before you
+          change anything.
+        </p>
+        <p class="small">Your data stays on this device. <span id="version"></span></p>
+      </footer>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="off"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+  </body>
+</html>

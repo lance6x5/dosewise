@@ -1,0 +1,15 @@
+# Build output and shareable zips (none yet, kept out of the repo anyway)
+dist/
+
+# Local certificates and keys, if any are ever generated
+.cert/
+
+# Per-user tool settings folder: a dot-folder that is never shared.
+.cla*/
+
+# Browser test profiles (created in the temp folder, but just in case)
+*-test-*/
+.chrome-profile*/
+
+# Node
+node_modules/

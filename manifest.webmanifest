@@ -1,0 +1,18 @@
+{
+  "name": "Dosewise",
+  "short_name": "Dosewise",
+  "description": "Medication reminders and a private dose log. It does not give medical advice.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef5f1",
+  "theme_color": "#22705f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
