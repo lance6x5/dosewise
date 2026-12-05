@@ -2,7 +2,7 @@
 // Offline support. The app shell is cached on the first visit. Each request
 // tries the network first, so updates arrive, and falls back to the cache when
 // the network is down. Paths are relative, so the app works under any sub-path.
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `dosewise-${VERSION}`;
 const SHELL = [
   "./",

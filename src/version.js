@@ -1,4 +1,4 @@
 /* Dosewise · © 2026 Silverlight DevTech. All rights reserved. */
 // @ts-check
 // Must match package.json and sw.js. tests/unit/version.test.js checks it.
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
