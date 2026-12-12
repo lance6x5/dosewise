@@ -2,6 +2,7 @@
 // @ts-check
 // The two screens before the app: the first-run acknowledgement, and the PIN lock.
 import { h } from "../ui/dom.js";
+import { icon } from "../ui/icons.js";
 
 /** @typedef {import("../context.js").Ctx} Ctx */
 
@@ -14,11 +15,13 @@ export function renderOnboarding(ctx) {
     h(
       "section",
       { class: "card gate-card", "aria-labelledby": "gate-title" },
+      icon("pill", "gate-icon"),
       h("p", { class: "eyebrow" }, "Before you start"),
       h("h1", { id: "gate-title", tabindex: "-1" }, "Welcome to Dosewise"),
       h(
         "div",
         { class: "notice important", role: "note", "aria-label": "Important" },
+        icon("info", "notice-icon"),
         h("p", { class: "important-title" }, "Dosewise does not give medical advice."),
         h(
           "p",
@@ -72,6 +75,7 @@ export function renderLock(ctx) {
     h(
       "section",
       { class: "card gate-card", "aria-labelledby": "lock-title" },
+      icon("lock", "gate-icon"),
       h("p", { class: "eyebrow" }, "Locked"),
       h("h1", { id: "lock-title", tabindex: "-1" }, "Enter your PIN"),
       h(

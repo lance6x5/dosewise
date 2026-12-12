@@ -2,7 +2,7 @@
 // Offline support. The app shell is cached on the first visit. Each request
 // tries the network first, so updates arrive, and falls back to the cache when
 // the network is down. Paths are relative, so the app works under any sub-path.
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `dosewise-${VERSION}`;
 const SHELL = [
   "./",
@@ -10,6 +10,9 @@ const SHELL = [
   "styles.css",
   "manifest.webmanifest",
   "icon.svg",
+  "fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+  "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+  "fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2",
   "src/theme-init.js",
   "src/main.js",
   "src/context.js",
@@ -29,6 +32,7 @@ const SHELL = [
   "src/core/today.js",
   "src/ui/dom.js",
   "src/ui/fx.js",
+  "src/ui/icons.js",
   "src/ui/notify.js",
   "src/ui/theme.js",
   "src/views/gate.js",
@@ -37,6 +41,7 @@ const SHELL = [
   "src/views/print.js",
   "src/views/settings.js",
   "src/views/today.js",
+  "src/views/week.js",
 ];
 
 self.addEventListener("install", (event) => {

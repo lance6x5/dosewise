@@ -1,6 +1,6 @@
 /* Dosewise · © 2026 Silverlight DevTech. All rights reserved. */
 // WCAG 2.x contrast for every text and control colour pair in styles.css, in
-// both palettes. Text needs 4.5:1; borders and focus rings need 3:1.
+// both palettes. Text needs 4.5:1 (main text 7:1); borders, rules and focus rings need 3:1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -53,6 +53,26 @@ const PAIRS = [
   ["focus", "bg", 3, "focus ring on the page"],
   ["line-strong", "surface", 3, "input border"],
   ["line-strong", "bg", 3, "ghost button border on the page"],
+  ["band-ink", "band", 4.5, "header band and wide-screen navigation"],
+  ["over-ink", "over-bg", 4.5, "overdue chip and time panel"],
+  ["rule-upcoming", "surface", 3, "left rule of an upcoming dose label"],
+  ["rule-due", "surface", 3, "left rule of a due dose label"],
+  ["ok-rule", "surface", 3, "left rule of a taken dose label and the progress bar"],
+  ["snooze-rule", "surface", 3, "left rule of a snoozed dose label"],
+  ["miss-rule", "surface", 3, "left rule of a missed dose label"],
+  ["skip-rule", "surface", 3, "left rule of a skipped dose label"],
+];
+
+/** Pharmacy-label clarity: body and secondary text aim for WCAG AAA (7:1). */
+const AAA = [
+  ["text", "bg"],
+  ["text", "surface"],
+  ["muted", "bg"],
+  ["muted", "surface"],
+  ["accent-ink", "accent"],
+  ["ok-ink", "ok-bg"],
+  ["warn-ink", "warn-bg"],
+  ["miss-ink", "miss-bg"],
 ];
 
 const themes = blocks.filter((b) => b.body.includes("--bg:"));
@@ -72,6 +92,10 @@ for (const block of themes) {
       assert.ok(p[bg], `missing --${bg}`);
       const r = ratio(p[fg], p[bg]);
       assert.ok(r >= min, `${what}: ${fg} ${p[fg]} on ${bg} ${p[bg]} is ${r.toFixed(2)}:1, needs ${min}:1`);
+    }
+    for (const [fg, bg] of AAA) {
+      const r = ratio(p[fg], p[bg]);
+      assert.ok(r >= 7, `AAA: ${fg} ${p[fg]} on ${bg} ${p[bg]} is ${r.toFixed(2)}:1, needs 7:1`);
     }
   });
 }

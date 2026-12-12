@@ -22,6 +22,7 @@ import { clockLabel, ymdOf } from "./core/time.js";
 import { announce, toast } from "./ui/dom.js";
 import { celebrate, chime, withViewTransition } from "./ui/fx.js";
 import { isDarkNow, setThemeChoice } from "./ui/theme.js";
+import { icon } from "./ui/icons.js";
 import { requestNotifications, showReminder } from "./ui/notify.js";
 import { renderToday } from "./views/today.js";
 import { renderMedicines } from "./views/meds.js";
@@ -364,7 +365,7 @@ function syncThemeButton() {
   if (!themeBtn) return;
   const dark = isDarkNow();
   themeBtn.setAttribute("aria-pressed", String(dark));
-  themeBtn.textContent = dark ? "☀ Light" : "☾ Dark";
+  themeBtn.replaceChildren(icon(dark ? "sun" : "moon"), document.createTextNode(dark ? "Light" : "Dark"));
   themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
 }
 themeBtn?.addEventListener("click", () => {

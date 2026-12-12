@@ -5,19 +5,14 @@ import { addDays, daysBetween, monthLabel, shiftMonth, weekdayOf, ymdOf } from "
 import { expandDoses } from "../core/schedule.js";
 import { adherence, daySummary } from "../core/adherence.js";
 import { ring } from "../ui/fx.js";
+import { icon } from "../ui/icons.js";
+import { DAY_STATE } from "./week.js";
 
 /** @typedef {import("../context.js").Ctx} Ctx */
 /** @typedef {import("../core/schedule.js").Dose} Dose */
 
 /** Symbol, label and colour class for each day state. Symbols keep it readable without colour. */
-const CELL = {
-  none: { glyph: "", label: "No doses scheduled", cls: "c-none" },
-  pending: { glyph: "·", label: "Not finished yet", cls: "c-pending" },
-  all: { glyph: "✓", label: "All doses taken", cls: "c-all" },
-  some: { glyph: "◐", label: "Some doses taken", cls: "c-some" },
-  missed: { glyph: "✕", label: "Doses missed", cls: "c-missed" },
-  skipped: { glyph: "–", label: "Doses skipped", cls: "c-skipped" },
-};
+const CELL = DAY_STATE;
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -58,7 +53,7 @@ export function renderLog(ctx) {
           "aria-label": `${ymd}: ${c.label}${isToday ? " (today)" : ""}`,
         },
         h("span", { class: "day-num", "aria-hidden": "true" }, String(day)),
-        h("span", { class: "day-glyph", "aria-hidden": "true" }, c.glyph),
+        c.icon ? icon(c.icon, "day-glyph") : h("span", { class: "day-glyph", "aria-hidden": "true" }),
       ),
     );
   }
@@ -82,7 +77,8 @@ export function renderLog(ctx) {
             act.redraw("cal-prev");
           },
         },
-        "‹ Prev",
+        icon("left"),
+        "Prev",
       ),
       h("h2", { id: "cal-title", class: "cal-title", "aria-live": "polite" }, monthLabel(month)),
       h(
@@ -98,7 +94,8 @@ export function renderLog(ctx) {
             act.redraw("cal-next");
           },
         },
-        "Next ›",
+        "Next",
+        icon("right"),
       ),
     ),
     h(
@@ -111,8 +108,15 @@ export function renderLog(ctx) {
       "ul",
       { class: "legend", "aria-label": "Key" },
       Object.values(CELL)
-        .filter((c) => c.glyph)
-        .map((c) => h("li", null, h("span", { class: `key ${c.cls}`, "aria-hidden": "true" }, c.glyph), ` ${c.label}`)),
+        .filter((c) => c.icon)
+        .map((c) =>
+          h(
+            "li",
+            null,
+            h("span", { class: `key ${c.cls}`, "aria-hidden": "true" }, icon(/** @type {import("../ui/icons.js").IconName} */ (c.icon))),
+            ` ${c.label}`,
+          ),
+        ),
     ),
   );
 
@@ -155,7 +159,7 @@ export function renderLog(ctx) {
   const adherenceCard = h(
     "section",
     { class: "card", "aria-labelledby": "adh-title" },
-    h("h2", { id: "adh-title" }, "How often you took your doses"),
+    h("h2", { id: "adh-title", class: "section-title" }, "How often you took your doses"),
     h("div", { class: "segmented", role: "group", "aria-label": "Range" }, rangeButton(7), rangeButton(30)),
     h(
       "div",

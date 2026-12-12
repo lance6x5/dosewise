@@ -46,6 +46,7 @@ The browser tests serve the app at the root and under `/dosewise/`, drive it wit
 ## Layout
 
 - `index.html`, `styles.css`: the page and its look (light and dark, with reduced motion respected).
+- `fonts/`: Atkinson Hyperlegible and Atkinson Hyperlegible Mono (SIL Open Font License), stored locally. See THIRD-PARTY-NOTICES.md.
 - `src/core/`: pure logic (schedule, dose status, stock, adherence, backup, PIN). No DOM, so it is tested directly.
 - `src/views/`: the screens. `src/ui/`: DOM helpers, motion and sound, theme, reminders.
 - `src/main.js`: the actions and the render loop.
@@ -54,4 +55,4 @@ The browser tests serve the app at the root and under `/dosewise/`, drive it wit
 
 ## Accessibility
 
-Every control is labelled. Touch targets are at least 44 px. Text and control colours are checked against WCAG AA in the unit tests. Every screen works from the keyboard, and results are announced to screen readers.
+Every control is labelled. Touch targets are at least 44 px. Text and control colours are checked in the unit tests: WCAG AA everywhere, and AAA (7:1) for the main text, in both themes. Every dose state has a colour, a symbol and a word. Every screen works from the keyboard, and results are announced to screen readers.

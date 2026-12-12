@@ -1,9 +1,10 @@
 /* Dosewise · © 2026 Silverlight DevTech. All rights reserved. */
 // @ts-check
-// Motion and sound: count-ups, the adherence ring, a short celebration, a soft
+// Motion and sound: count-ups, the adherence ring, a check stamp for a finished day, a soft
 // chime and view transitions. Every effect checks reduced motion first and
 // shows the final state at once when it is on.
 import { h, svg } from "./dom.js";
+import { icon } from "./icons.js";
 
 /** @returns {boolean} */
 export function reducedMotion() {
@@ -84,61 +85,29 @@ export function ring(percent, key, label) {
 
 /** A tick that draws itself: used on a dose once it is taken. */
 export function tickIcon() {
-  return svg(
-    "svg",
-    { class: "tick", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
-    svg("path", { d: "M5 12.5l4.5 4.5L19 7.5", pathLength: "1" }),
-  );
+  return icon("check", "tick");
 }
 
 /**
- * A short burst of soft particles across the screen. Skipped with reduced motion.
+ * The day is complete: a large check stamp draws itself in the middle of the
+ * screen, holds for a moment and fades. One element, no particles, no loop.
+ * Skipped with reduced motion (the toast and announcement still say it).
  */
 export function celebrate() {
   if (reducedMotion() || typeof document.createElement !== "function") return;
-  const canvas = document.createElement("canvas");
-  canvas.className = "confetti";
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  document.body.appendChild(canvas);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    canvas.remove();
-    return;
-  }
-  const colors = ["#6fcab3", "#f2c879", "#9ec5f0", "#e7a6b7", "#b8d8a0"];
-  const particles = Array.from({ length: 90 }, () => ({
-    x: canvas.width / 2 + (Math.random() - 0.5) * 80,
-    y: canvas.height * 0.45,
-    vx: (Math.random() - 0.5) * 9,
-    vy: -Math.random() * 9 - 3,
-    rot: Math.random() * Math.PI,
-    vr: (Math.random() - 0.5) * 0.3,
-    color: colors[Math.floor(Math.random() * colors.length)],
-    size: 5 + Math.random() * 5,
-  }));
-  const t0 = performance.now();
-  /** @param {number} t */
-  const frame = (t) => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const p of particles) {
-      p.vy += 0.22;
-      p.vx *= 0.99;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-      ctx.restore();
-    }
-    if (t - t0 < 2000) requestAnimationFrame(frame);
-    else canvas.remove();
-  };
-  requestAnimationFrame(frame);
+  const stamp = h(
+    "div",
+    { class: "day-stamp", "aria-hidden": "true" },
+    svg(
+      "svg",
+      { viewBox: "0 0 120 120", focusable: "false" },
+      svg("circle", { class: "day-stamp-ring", cx: "60", cy: "60", r: "52", pathLength: "1" }),
+      svg("path", { class: "day-stamp-tick", d: "M36 62l16 16l32-36", pathLength: "1" }),
+    ),
+    h("span", { class: "day-stamp-word" }, "All done today"),
+  );
+  document.body.appendChild(stamp);
+  setTimeout(() => stamp.remove(), 2200);
 }
 
 /**

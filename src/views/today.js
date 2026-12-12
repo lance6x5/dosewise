@@ -7,20 +7,25 @@ import { estimateRunOut, refillWarning } from "../core/stock.js";
 import { doseLabel, strengthLabel } from "../core/medication.js";
 import { isPending, SNOOZE_OPTIONS } from "../core/doses.js";
 import { countUp, tickIcon } from "../ui/fx.js";
+import { icon } from "../ui/icons.js";
+import { weekOrganiser } from "./week.js";
 
 /** @typedef {import("../context.js").Ctx} Ctx */
 /** @typedef {import("../core/today.js").TodayRow} TodayRow */
 /** @typedef {import("../core/medication.js").Medication} Medication */
 
-/** Words and symbols for each state. The symbol means the same thing without colour. */
+/**
+ * Words and symbols for each state. The symbol means the same thing without colour.
+ * @type {Record<string, { label: string, icon: import("../ui/icons.js").IconName }>}
+ */
 export const STATUS = {
-  upcoming: { label: "Upcoming", glyph: "○" },
-  due: { label: "Due now", glyph: "●" },
-  overdue: { label: "Overdue", glyph: "!" },
-  snoozed: { label: "Snoozed", glyph: "↻" },
-  taken: { label: "Taken", glyph: "✓" },
-  skipped: { label: "Skipped", glyph: "–" },
-  missed: { label: "Missed", glyph: "✕" },
+  upcoming: { label: "Upcoming", icon: "clock" },
+  due: { label: "Due now", icon: "bell" },
+  overdue: { label: "Overdue", icon: "alert" },
+  snoozed: { label: "Snoozed", icon: "snooze" },
+  taken: { label: "Taken", icon: "check" },
+  skipped: { label: "Skipped", icon: "skip" },
+  missed: { label: "Missed", icon: "missed" },
 };
 
 /** @param {Ctx} ctx */
@@ -49,13 +54,14 @@ export function renderToday(ctx) {
       h(
         "section",
         { class: "card empty", "aria-labelledby": "empty-title" },
+        icon("pill", "empty-icon"),
         h("h2", { id: "empty-title" }, "No medicines yet"),
         h(
           "p",
           { class: "muted" },
           "Add each medicine with its times and days. Dosewise then lists your doses here, in time order.",
         ),
-        h("a", { class: "btn primary", href: "#medicines/new" }, "Add a medicine"),
+        h("a", { class: "btn primary", href: "#medicines/new" }, icon("plus"), "Add a medicine"),
       ),
     );
   }
@@ -68,6 +74,7 @@ export function renderToday(ctx) {
   const summary = h(
     "section",
     { class: "card summary", "aria-label": "Today's progress" },
+    h("p", { class: "summary-kicker", "aria-hidden": "true" }, "Today's tally"),
     h(
       "p",
       { class: "summary-text" },
@@ -100,6 +107,7 @@ export function renderToday(ctx) {
       h(
         "div",
         { class: "notice warn", role: "status" },
+        icon("alert", "notice-icon"),
         `${overdue} dose${overdue === 1 ? " is" : "s are"} overdue. Mark ${overdue === 1 ? "it" : "them"} taken or skipped when you have dealt with ${overdue === 1 ? "it" : "them"}.`,
       ),
     );
@@ -113,6 +121,7 @@ export function renderToday(ctx) {
       h(
         "div",
         { class: `notice ${w.level === "out" ? "warn" : "soft"}`, role: "note" },
+        icon("box", "notice-icon"),
         h("strong", null, `${med.name}: `),
         w.message,
         run.runOutYmd ? ` Stock runs out around ${dayLabel(run.runOutYmd)}.` : null,
@@ -132,7 +141,21 @@ export function renderToday(ctx) {
           }),
         );
 
-  return h("div", { class: "screen" }, head, summary, ...notices, list);
+  // One column on a phone; on a wide screen the doses sit on the left and the
+  // tally, notices and week organiser on the right (see .today-grid in styles.css).
+  return h(
+    "div",
+    { class: "screen today" },
+    head,
+    h(
+      "div",
+      { class: "today-grid" },
+      summary,
+      notices.length ? h("div", { class: "today-notices" }, notices) : null,
+      h("div", { class: "today-main" }, h("h2", { class: "section-title list-title" }, "Doses"), list),
+      weekOrganiser(ctx),
+    ),
+  );
 }
 
 /**
@@ -176,23 +199,23 @@ function doseCard(row, index, med, ctx) {
     },
     h(
       "div",
-      { class: "dose-top" },
+      { class: "dose-when" },
       h("span", { class: "dose-time" }, time),
-      isToday ? null : h("span", { class: "tag" }, "Yesterday"),
-      h(
-        "span",
-        { class: `chip s-${status}` },
-        h("span", { class: "glyph", "aria-hidden": "true" }, st.glyph),
-        ` ${stateText}`,
-        status === "taken" && ui.justKey === dose.key ? tickIcon() : null,
-      ),
+      isToday ? h("span", { class: "dose-day" }, "Today") : h("span", { class: "tag" }, "Yesterday"),
+      status === "taken" ? icon("check", `when-check${ui.justKey === dose.key ? " tick" : ""}`) : null,
     ),
     h(
       "div",
       { class: "dose-body" },
-      h("h2", { class: "dose-name" }, med.name),
-      h("p", { class: "muted small" }, details),
-      med.instructions ? h("p", { class: "instr" }, med.instructions) : null,
+      h(
+        "span",
+        { class: `chip s-${status}` },
+        status === "taken" ? (ui.justKey === dose.key ? tickIcon() : icon("check")) : icon(st.icon),
+        ` ${stateText}`,
+      ),
+      h("h3", { class: "dose-name" }, med.name),
+      details ? h("p", { class: "dose-details" }, details) : null,
+      med.instructions ? h("p", { class: "instr" }, icon("info"), h("span", null, med.instructions)) : null,
     ),
     pending ? pendingActions(row, med, ctx) : resolvedActions(row, med, ctx),
     ui.skipKey === dose.key ? skipForm(dose.key, med, ctx) : null,
@@ -218,6 +241,7 @@ function pendingActions(row, med, ctx) {
         "aria-label": `Mark ${med.name} at ${time} as taken`,
         onclick: () => act.take(key),
       },
+      icon("check"),
       "Taken",
     ),
     h(
@@ -232,11 +256,13 @@ function pendingActions(row, med, ctx) {
           act.redraw("skip-reason");
         },
       },
+      icon("skip"),
       "Skip",
     ),
     h(
       "div",
       { class: "snooze", role: "group", "aria-label": `Snooze ${med.name} at ${time}` },
+      h("span", { class: "snooze-label", "aria-hidden": "true" }, icon("snooze"), "Snooze"),
       SNOOZE_OPTIONS.map((m) =>
         h(
           "button",
@@ -273,6 +299,7 @@ function resolvedActions(row, med, ctx) {
           "aria-label": `Record ${med.name} as taken late`,
           onclick: () => act.take(key),
         },
+        icon("check"),
         "Mark taken late",
       ),
     );
@@ -288,6 +315,7 @@ function resolvedActions(row, med, ctx) {
           "aria-label": `Undo the record for ${med.name} at ${clockLabel(row.dose.at)}`,
           onclick: () => act.undo(key),
         },
+        icon("undo"),
         "Undo",
       ),
     );

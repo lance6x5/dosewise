@@ -3,6 +3,7 @@
 // The printable doctor summary: the disclaimer first, then the medicine list
 // with schedules, and the last 30 days of doses. Print CSS hides the app chrome.
 import { h } from "../ui/dom.js";
+import { icon } from "../ui/icons.js";
 import { addDays, longDate, ymdOf, clockLabel } from "../core/time.js";
 import { expandDoses } from "../core/schedule.js";
 import { adherence } from "../core/adherence.js";
@@ -55,8 +56,8 @@ export function renderPrint(ctx) {
     h(
       "div",
       { class: "no-print print-actions" },
-      h("button", { type: "button", class: "btn primary press", id: "print-btn", onclick: () => window.print() }, "Print or save as PDF"),
-      h("a", { class: "btn ghost", href: "#settings" }, "Back to settings"),
+      h("button", { type: "button", class: "btn primary press", id: "print-btn", onclick: () => window.print() }, icon("print"), "Print or save as PDF"),
+      h("a", { class: "btn ghost", href: "#settings" }, icon("left"), "Back to settings"),
     ),
     h(
       "section",

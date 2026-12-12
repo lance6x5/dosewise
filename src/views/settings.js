@@ -5,6 +5,7 @@ import { WINDOW_OPTIONS } from "../core/doses.js";
 import { notificationStatus } from "../ui/notify.js";
 import { getThemeChoice, setThemeChoice } from "../ui/theme.js";
 import { VERSION } from "../version.js";
+import { icon } from "../ui/icons.js";
 
 /** @typedef {import("../context.js").Ctx} Ctx */
 
@@ -43,7 +44,7 @@ export function renderSettings(ctx) {
     h(
       "section",
       { class: "card", "aria-labelledby": "win-title" },
-      h("h2", { id: "win-title" }, "Missed-dose window"),
+      h("h2", { id: "win-title", class: "section-title" }, icon("clock"), "Missed-dose window"),
       h(
         "div",
         { class: "field" },
@@ -72,7 +73,7 @@ export function renderSettings(ctx) {
     h(
       "section",
       { class: "card", "aria-labelledby": "rem-title" },
-      h("h2", { id: "rem-title" }, "Reminders"),
+      h("h2", { id: "rem-title", class: "section-title" }, icon("bell"), "Reminders"),
       h(
         "p",
         { class: "notice soft" },
@@ -98,7 +99,7 @@ export function renderSettings(ctx) {
     h(
       "section",
       { class: "card", "aria-labelledby": "theme-title" },
-      h("h2", { id: "theme-title" }, "Appearance"),
+      h("h2", { id: "theme-title", class: "section-title" }, icon("sun"), "Appearance"),
       h(
         "fieldset",
         { class: "field" },
@@ -135,7 +136,7 @@ export function renderSettings(ctx) {
     h(
       "section",
       { class: "card", "aria-labelledby": "pin-title" },
-      h("h2", { id: "pin-title" }, "PIN lock"),
+      h("h2", { id: "pin-title", class: "section-title" }, icon("lock"), "PIN lock"),
       h(
         "p",
         { class: "notice soft" },
@@ -216,7 +217,7 @@ export function renderSettings(ctx) {
     h(
       "section",
       { class: "card", "aria-labelledby": "data-title" },
-      h("h2", { id: "data-title" }, "Backup and data"),
+      h("h2", { id: "data-title", class: "section-title" }, icon("download"), "Backup and data"),
       h(
         "p",
         { class: "muted" },
@@ -225,8 +226,8 @@ export function renderSettings(ctx) {
       h(
         "div",
         { class: "dose-actions" },
-        h("button", { type: "button", id: "export-btn", class: "btn primary press", onclick: () => act.exportBackup() }, "Export backup (JSON)"),
-        h("a", { class: "btn soft press", id: "print-link", href: "#print" }, "Printable doctor summary"),
+        h("button", { type: "button", id: "export-btn", class: "btn primary press", onclick: () => act.exportBackup() }, icon("download"), "Export backup (JSON)"),
+        h("a", { class: "btn soft press", id: "print-link", href: "#print" }, icon("print"), "Printable doctor summary"),
       ),
       h(
         "div",
@@ -260,7 +261,7 @@ export function renderSettings(ctx) {
             h(
               "div",
               { class: "dose-actions" },
-              h("button", { type: "button", class: "btn danger small press", id: "erase-confirm", onclick: () => act.eraseAll() }, "Yes, erase everything"),
+              h("button", { type: "button", class: "btn danger small press", id: "erase-confirm", onclick: () => act.eraseAll() }, icon("trash"), "Yes, erase everything"),
               h(
                 "button",
                 {
@@ -287,6 +288,7 @@ export function renderSettings(ctx) {
                 act.redraw("erase-confirm");
               },
             },
+            icon("trash"),
             "Erase all data on this device",
           ),
     ),
@@ -309,7 +311,7 @@ function reminderStatus(status, act) {
     );
   }
   if (status === "granted") {
-    return h("p", { class: "notice ok", role: "status" }, "Reminders are on in this browser.");
+    return h("p", { class: "notice ok", role: "status" }, icon("check", "notice-icon"), "Reminders are on in this browser.");
   }
   if (status === "denied") {
     return h(
@@ -330,6 +332,7 @@ function reminderStatus(status, act) {
         // The permission prompt is started straight from this click: browsers only show it in response to a gesture.
         onclick: () => act.enableReminders(),
       },
+      icon("bell"),
       "Turn on reminders",
     ),
   );
@@ -344,6 +347,7 @@ function importPreview(ctx) {
     return h(
       "div",
       { class: "notice warn", role: "alert" },
+      icon("alert", "notice-icon"),
       h("p", null, "This file cannot be imported. Nothing was changed."),
       h("ul", { class: "bullets" }, p.errors.map((e) => h("li", null, e))),
     );

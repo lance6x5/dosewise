@@ -6,6 +6,7 @@ import { DAYS, doseLabel, scheduleSummary, strengthLabel } from "../core/medicat
 import { estimateRunOut, refillWarning } from "../core/stock.js";
 import { countsForStock } from "../core/today.js";
 import { dayLabel } from "../core/time.js";
+import { icon } from "../ui/icons.js";
 
 /** @typedef {import("../context.js").Ctx} Ctx */
 /** @typedef {import("../core/medication.js").Medication} Medication */
@@ -44,7 +45,7 @@ function medicineList(ctx) {
     "header",
     { class: "page-head split" },
     h("div", null, h("p", { class: "eyebrow" }, "Your list"), h("h1", { tabindex: "-1" }, "Medicines")),
-    h("a", { class: "btn primary", id: "add-med", href: "#medicines/new" }, "Add medicine"),
+    h("a", { class: "btn primary", id: "add-med", href: "#medicines/new" }, icon("plus"), "Add medicine"),
   );
 
   if (data.meds.length === 0) {
@@ -55,6 +56,7 @@ function medicineList(ctx) {
       h(
         "section",
         { class: "card empty", "aria-labelledby": "no-meds" },
+        icon("pill", "empty-icon"),
         h("h2", { id: "no-meds" }, "Nothing here yet"),
         h(
           "p",
@@ -81,15 +83,19 @@ function medicineList(ctx) {
           null,
           h(
             "article",
-            { class: `card med ${animate ? "enter" : ""}`, vars: { i }, "aria-labelledby": `med-${med.id}` },
-            h("h2", { id: `med-${med.id}`, class: "med-name" }, med.name),
-            strengthLabel(med) ? h("p", { class: "muted" }, strengthLabel(med)) : null,
-            h("p", null, h("span", { class: "label" }, "Dose: "), doseLabel(med)),
-            h("p", null, h("span", { class: "label" }, "When: "), scheduleSummary(med)),
-            med.instructions ? h("p", { class: "instr" }, med.instructions) : null,
+            { class: `card med ${warn ? (warn.level === "out" ? "is-out" : "is-low") : ""} ${animate ? "enter" : ""}`, vars: { i }, "aria-labelledby": `med-${med.id}` },
+            h(
+              "header",
+              { class: "rx-head" },
+              h("h2", { id: `med-${med.id}`, class: "med-name" }, med.name),
+              strengthLabel(med) ? h("p", { class: "rx-strength" }, strengthLabel(med)) : null,
+            ),
+            h("p", { class: "rx-row" }, h("span", { class: "label" }, "Dose: "), doseLabel(med)),
+            h("p", { class: "rx-row" }, h("span", { class: "label" }, "When: "), scheduleSummary(med)),
+            med.instructions ? h("p", { class: "instr" }, icon("info"), h("span", null, med.instructions)) : null,
             h(
               "p",
-              { class: "stock" },
+              { class: "stock rx-row" },
               h("span", { class: "label" }, "In stock: "),
               `${med.stock} ${med.doseUnit}`,
               run.runOutYmd ? ` · runs out around ${dayLabel(run.runOutYmd)}` : null,
@@ -98,6 +104,7 @@ function medicineList(ctx) {
               ? h(
                   "p",
                   { class: `notice ${warn.level === "out" ? "warn" : "soft"}`, role: "note" },
+                  icon("box", "notice-icon"),
                   warn.message,
                 )
               : null,
@@ -122,6 +129,7 @@ function medicineList(ctx) {
                         "data-focus-key": "confirm-delete",
                         onclick: () => act.deleteMedicine(med.id),
                       },
+                      icon("trash"),
                       "Yes, delete",
                     ),
                     h(
@@ -142,7 +150,7 @@ function medicineList(ctx) {
             h(
               "div",
               { class: "dose-actions" },
-              h("a", { class: "btn soft small press", href: `#medicines/edit/${med.id}`, "aria-label": `Edit ${med.name}` }, "Edit"),
+              h("a", { class: "btn soft small press", href: `#medicines/edit/${med.id}`, "aria-label": `Edit ${med.name}` }, icon("edit"), "Edit"),
               confirming
                 ? null
                 : h(
@@ -156,6 +164,7 @@ function medicineList(ctx) {
                         act.redraw("confirm-delete");
                       },
                     },
+                    icon("trash"),
                     "Delete",
                   ),
             ),
@@ -191,6 +200,7 @@ function medicineForm(ctx, editing) {
     h(
       "p",
       { class: "notice soft" },
+      icon("info", "notice-icon"),
       "Enter exactly what your prescription label says. Dosewise does not check doses, so ask your pharmacist if you are unsure.",
     ),
     h(
@@ -274,6 +284,7 @@ function medicineForm(ctx, editing) {
                   act.redraw(`field:times`);
                 },
               },
+              icon("plus"),
               "Add another time",
             )
           : null,
@@ -378,7 +389,7 @@ function medicineForm(ctx, editing) {
       h(
         "div",
         { class: "dose-actions form-actions" },
-        h("button", { type: "submit", class: "btn primary press", id: "save-med" }, "Save medicine"),
+        h("button", { type: "submit", class: "btn primary press", id: "save-med" }, icon("check"), "Save medicine"),
         h("a", { class: "btn ghost", href: "#medicines" }, "Cancel"),
       ),
     ),
